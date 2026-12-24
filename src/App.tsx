@@ -139,14 +139,50 @@ export default function App() {
     setActiveTab('search');
   };
 
+  const [showBgScene, setShowBgScene] = useState(false);
+
+  useEffect(() => {
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    let cancelled = false;
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(
+        () => {
+          if (!cancelled) setShowBgScene(true);
+        },
+        { timeout: 1500 }
+      );
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!cancelled) setShowBgScene(true);
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   const isDark = theme === 'dark';
 
   return (
     <div className={`min-h-screen relative ${isDark ? 'bg-[#0F1412] text-stone-100' : 'bg-[#F8F7F4] text-stone-900'} flex flex-col font-sans animate-fade-in ${isDevanagari ? 'font-marathi' : ''}`}>
-      {/* Fixed 3D Scroll-Driven Agriculture Background (All Pages, Light & Dark Mode) */}
-      <Suspense fallback={null}>
-        <AgriScrollScene theme={theme} />
-      </Suspense>
+      {/* Deferred 3D Scroll-Driven Agriculture Background */}
+      {showBgScene && (
+        <Suspense fallback={null}>
+          <AgriScrollScene theme={theme} />
+        </Suspense>
+      )}
 
       {/* Top Navigation */}
       <Navbar
@@ -215,7 +251,7 @@ export default function App() {
       </main>
 
       {/* Production Farmer-Focused Footer */}
-      <footer className="relative z-10 bg-stone-900/95 backdrop-blur-md text-stone-300 border-t border-emerald-500/20 text-xs py-10 mt-12">
+      <footer className="relative z-10 bg-stone-900 text-stone-300 border-t border-emerald-500/20 text-xs py-10 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-stone-800">
             {/* Column 1: Brand & Mandi Assistance */}

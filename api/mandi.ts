@@ -85,9 +85,12 @@ export default async function handler(
   )}&format=json&limit=200&filters[state]=Maharashtra`;
 
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     const response = await fetch(url, {
       headers: { Accept: 'application/json' },
-    });
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeoutId));
 
     if (!response.ok) {
       throw new Error(`Upstream API returned ${response.status}`);

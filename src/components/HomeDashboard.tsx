@@ -1,6 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   TrendingUp,
   Search,
@@ -21,7 +19,7 @@ import {
   getCommodityMarathiLabel,
   LiveMandiRecord,
 } from '../services/mandiService';
-import { PLANTS_24_DATA } from '../data/plants24Data';
+import { PLANTS_PREVIEW_6 } from '../data/plantsPreview';
 
 interface HomeDashboardProps {
   setActiveTab: (tab: NavTab) => void;
@@ -30,6 +28,84 @@ interface HomeDashboardProps {
 }
 
 type PriceUnit = 'quintal' | 'kg' | 'mann';
+
+interface KpiSummaryRowProps {
+  liveRecords: LiveMandiRecord[];
+  language: Language;
+}
+
+const KpiSummaryRow = memo<KpiSummaryRowProps>(({ liveRecords, language }) => {
+  const tr = (mr: string, en: string, hi: string) =>
+    language === 'mr' ? mr : language === 'hi' ? hi : en;
+  const [counts, setCounts] = useState({ mandis: 0, crops: 0, rates: 0 });
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const uniqueMarkets = new Set(liveRecords.map((r) => r.market)).size;
+    const uniqueCrops = new Set(liveRecords.map((r) => r.commodity)).size;
+    const totalRates = liveRecords.length;
+
+    if (totalRates === 0) {
+      setCounts({ mandis: 0, crops: 0, rates: 0 });
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 380;
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const e = easeOut(p);
+      setCounts({
+        mandis: Math.round(uniqueMarkets * e),
+        crops: Math.round(uniqueCrops * e),
+        rates: Math.round(totalRates * e),
+      });
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [liveRecords]);
+
+  return (
+    <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="rounded-xl p-4 sm:p-5 bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
+        <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
+          {tr('सक्रिय बाजार समित्या', 'Active APMC Mandis', 'सक्रिय एपीएमसी मंडियां')}
+        </div>
+        <div className="text-2xl font-bold text-stone-900 dark:text-white tabular-nums mt-1">{counts.mandis}</div>
+      </div>
+
+      <div className="rounded-xl p-4 sm:p-5 bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
+        <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
+          {tr('नोंदणीकृत पिके', 'Tracked Crops', 'पंजीकृत फसलें')}
+        </div>
+        <div className="text-2xl font-bold text-[#1B4332] dark:text-emerald-400 tabular-nums mt-1">{counts.crops}</div>
+      </div>
+
+      <div className="rounded-xl p-4 sm:p-5 bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
+        <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
+          {tr('आजच्या भाव नोंदी', 'Daily Rate Records', 'आज के भाव रिकॉर्ड')}
+        </div>
+        <div className="text-2xl font-bold text-stone-900 dark:text-white tabular-nums mt-1">{counts.rates}</div>
+      </div>
+
+      <div className="rounded-xl p-4 sm:p-5 bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
+        <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
+          {tr('डेटा स्रोत', 'Verified Feeds', 'प्रमाणित डेटा स्रोत')}
+        </div>
+        <div className="text-sm font-semibold text-[#1B4332] dark:text-emerald-400 mt-2 flex items-center space-x-1.5">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>AGMARKNET • MSAMB</span>
+        </div>
+      </div>
+    </section>
+  );
+});
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setActiveTab,
@@ -42,9 +118,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [mandiLoading, setMandiLoading] = useState(true);
   const [mandiError, setMandiError] = useState(false);
   const [unit, setUnit] = useState<PriceUnit>('quintal');
-  const [counts, setCounts] = useState({ mandis: 0, crops: 0, rates: 0 });
-  const rafRef = useRef<number | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -66,67 +139,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !rootRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.gsap-reveal-section').forEach((section) => {
-        gsap.fromTo(
-          section,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
-    const uniqueMarkets = new Set(liveRecords.map((r) => r.market)).size;
-    const uniqueCrops = new Set(liveRecords.map((r) => r.commodity)).size;
-    const totalRates = liveRecords.length;
-
-    if (totalRates === 0) {
-      setCounts({ mandis: 0, crops: 0, rates: 0 });
-      return;
-    }
-
-    const start = performance.now();
-    const duration = 420;
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const e = easeOut(p);
-      setCounts({
-        mandis: Math.round(uniqueMarkets * e),
-        crops: Math.round(uniqueCrops * e),
-        rates: Math.round(totalRates * e),
-      });
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, [liveRecords]);
-
-  const topRecords = React.useMemo(() => {
+  const topRecords = useMemo(() => {
     const vegetableKeywords = [
       'onion',
       'tomato',
@@ -189,7 +202,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       : tr('/क्विंटल', '/Qtl', '/क्विंटल');
 
   return (
-    <div ref={rootRef} className="space-y-8 pb-12 text-stone-900 dark:text-stone-100" style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <div className="space-y-8 pb-12 text-stone-900 dark:text-stone-100" style={{ fontVariantNumeric: 'tabular-nums' }}>
       {/* Refined Editorial Hero */}
       <section className="relative overflow-hidden rounded-2xl bg-[#1B4332] dark:bg-[#161D1A] text-white p-6 sm:p-9 shadow-sm border border-[#2D6A4F]/40 dark:border-[#26322D]">
         <div className="relative z-10 max-w-3xl space-y-4">
@@ -249,41 +262,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* Clean KPI Summary Row */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl p-4 sm:p-5 bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
-          <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
-            {tr('सक्रिय बाजार समित्या', 'Active APMC Mandis', 'सक्रिय एपीएमसी मंडियां')}
-          </div>
-          <div className="text-2xl font-bold text-stone-900 dark:text-white tabular-nums mt-1">{counts.mandis}</div>
-        </div>
-
-        <div className="rounded-xl p-4 sm:p-5 bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
-          <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
-            {tr('नोंदणीकृत पिके', 'Tracked Crops', 'पंजीकृत फसलें')}
-          </div>
-          <div className="text-2xl font-bold text-[#1B4332] dark:text-emerald-400 tabular-nums mt-1">{counts.crops}</div>
-        </div>
-
-        <div className="rounded-xl p-4 sm:p-5 bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
-          <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
-            {tr('आजच्या भाव नोंदी', 'Daily Rate Records', 'आज के भाव रिकॉर्ड')}
-          </div>
-          <div className="text-2xl font-bold text-stone-900 dark:text-white tabular-nums mt-1">{counts.rates}</div>
-        </div>
-
-        <div className="rounded-xl p-4 sm:p-5 bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm">
-          <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
-            {tr('डेटा स्रोत', 'Verified Feeds', 'प्रमाणित डेटा स्रोत')}
-          </div>
-          <div className="text-sm font-semibold text-[#1B4332] dark:text-emerald-400 mt-2 flex items-center space-x-1.5">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>AGMARKNET • MSAMB</span>
-          </div>
-        </div>
-      </section>
+      <KpiSummaryRow liveRecords={liveRecords} language={language} />
 
       {/* Highlighted Rates with 1-Click Price Unit Converter */}
-      <section className="gsap-reveal-section rounded-2xl bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm p-5 sm:p-6 space-y-5">
+      <section className="rounded-2xl bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white flex items-center space-x-2">
@@ -410,7 +392,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* Plant Info Section Preview */}
-      <section className="gsap-reveal-section rounded-2xl bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm border border-[#E7E5E0] dark:border-[#26322D] shadow-sm p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#161D1A] border border-[#E7E5E0] dark:border-[#26322D] shadow-sm p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white flex items-center space-x-2">
             <Leaf className="w-5 h-5 text-[#1B4332] dark:text-emerald-400" />
@@ -432,7 +414,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {PLANTS_24_DATA.slice(0, 6).map((plant) => (
+          {PLANTS_PREVIEW_6.map((plant) => (
             <div
               key={plant.id}
               onClick={() => setActiveTab('plants')}
@@ -466,10 +448,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* Quick Navigation Cards */}
-      <section className="gsap-reveal-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           onClick={() => setActiveTab('plants')}
-          className="text-left bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
+          className="text-left bg-white dark:bg-[#161D1A] p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
         >
           <Leaf className="w-5 h-5 text-[#1B4332] dark:text-emerald-400" />
           <div className="font-bold text-stone-900 dark:text-white text-sm">
@@ -486,7 +468,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('forecast')}
-          className="text-left bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
+          className="text-left bg-white dark:bg-[#161D1A] p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
         >
           <TrendingUp className="w-5 h-5 text-[#1B4332] dark:text-emerald-400" />
           <div className="font-bold text-stone-900 dark:text-white text-sm">
@@ -503,7 +485,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('arrivals')}
-          className="text-left bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#B45309] shadow-sm cursor-pointer space-y-2 transition-colors"
+          className="text-left bg-white dark:bg-[#161D1A] p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#B45309] shadow-sm cursor-pointer space-y-2 transition-colors"
         >
           <Truck className="w-5 h-5 text-[#B45309] dark:text-amber-400" />
           <div className="font-bold text-stone-900 dark:text-white text-sm">
@@ -520,7 +502,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('admin')}
-          className="text-left bg-white/95 dark:bg-[#161D1A]/95 backdrop-blur-sm p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
+          className="text-left bg-white dark:bg-[#161D1A] p-5 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] hover:border-[#2D6A4F] shadow-sm cursor-pointer space-y-2 transition-colors"
         >
           <Building className="w-5 h-5 text-[#1B4332] dark:text-emerald-400" />
           <div className="font-bold text-stone-900 dark:text-white text-sm">

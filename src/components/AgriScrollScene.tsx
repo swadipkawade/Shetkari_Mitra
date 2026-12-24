@@ -1,10 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface AgriScrollSceneProps {
   theme?: 'light' | 'dark';
@@ -29,19 +24,17 @@ export const AgriScrollScene: React.FC<AgriScrollSceneProps> = ({ theme = 'dark'
     const container = containerRef.current;
     const isMobile = window.innerWidth < 768;
 
-    // 1. Lenis Smooth Scroll synced with GSAP ScrollTrigger
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const tickerFn = (time: number) => {
-      lenis.raf(time * 1000);
+    // 1. Lightweight Scroll Progress (no scroll hijacking)
+    const scrollState = { progress: 0, target: 0 };
+    const updateScrollTarget = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      scrollState.target = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     };
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
+    updateScrollTarget();
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
 
     // 2. Three.js Scene, Camera & Renderer
     const scene = new THREE.Scene();
@@ -58,12 +51,12 @@ export const AgriScrollScene: React.FC<AgriScrollSceneProps> = ({ theme = 'dark'
     camera.position.set(0, 1.15, 6.2);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isMobile,
+      antialias: false,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'low-power',
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
@@ -225,19 +218,7 @@ export const AgriScrollScene: React.FC<AgriScrollSceneProps> = ({ theme = 'dark'
     }
     scene.add(fieldMesh);
 
-    // 9. GSAP ScrollTrigger Master Progress (scrub: 1.5)
-    const scrollState = { progress: 0 };
-    const scrollTriggerInstance = ScrollTrigger.create({
-      trigger: document.documentElement,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: 1.5,
-      onUpdate: (self) => {
-        scrollState.progress = self.progress;
-      },
-    });
-
-    // Mouse Parallax (desktop only)
+    // 9. Mouse Parallax (desktop only)
     const mouse = { x: 0, y: 0 };
     const onMouseMove = (e: MouseEvent) => {
       if (isMobile) return;
@@ -250,15 +231,23 @@ export const AgriScrollScene: React.FC<AgriScrollSceneProps> = ({ theme = 'dark'
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      updateScrollTarget();
     };
     window.addEventListener('resize', onResize);
 
-    // 10. 60fps Render Loop
+    // 10. Throttled Render Loop (pauses when tab is hidden)
     const clock = new THREE.Clock();
     let rafId = 0;
+    let lastFrameTime = 0;
+    const frameInterval = 1000 / 30; // 30fps cap for smooth background without GPU drain
 
-    const animate = () => {
+    const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
+      if (document.hidden) return;
+      if (now - lastFrameTime < frameInterval) return;
+      lastFrameTime = now;
+
+      scrollState.progress += (scrollState.target - scrollState.progress) * 0.1;
       const t = clock.getElapsedTime();
       const p = scrollState.progress; // 0.0 -> 1.0
 
@@ -342,15 +331,13 @@ export const AgriScrollScene: React.FC<AgriScrollSceneProps> = ({ theme = 'dark'
       renderer.render(scene, camera);
     };
 
-    animate();
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
-      scrollTriggerInstance.kill();
-      gsap.ticker.remove(tickerFn);
-      lenis.destroy();
 
       soilGeo.dispose();
       soilMat.dispose();

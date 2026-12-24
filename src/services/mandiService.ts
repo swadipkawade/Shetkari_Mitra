@@ -30,6 +30,7 @@ interface CachedMandiPayload {
 }
 
 let inMemoryPayload: CachedMandiPayload | null = null;
+let inFlightRequest: Promise<{ records: LiveMandiRecord[]; updatedAt: string }> | null = null;
 
 const COMMODITY_MARATHI_MAP: Array<{ match: (s: string) => boolean; mr: string }> = [
   { match: (s) => s === 'onion' || (s.includes('onion') && !s.includes('green')), mr: 'कांदा' },
@@ -84,9 +85,9 @@ export function formatCommodityShortMarathi(commodity: string): string {
   return found ? found.mr : commodity;
 }
 
-function readCachedPayload(): CachedMandiPayload | null {
+function readCachedPayload(allowStale = false): CachedMandiPayload | null {
   const now = Date.now();
-  if (inMemoryPayload && now - inMemoryPayload.timestamp < CACHE_TTL_MS) {
+  if (inMemoryPayload && (allowStale || now - inMemoryPayload.timestamp < CACHE_TTL_MS)) {
     return inMemoryPayload;
   }
 
@@ -98,7 +99,7 @@ function readCachedPayload(): CachedMandiPayload | null {
       parsed &&
       Array.isArray(parsed.records) &&
       parsed.records.length > 0 &&
-      now - parsed.timestamp < CACHE_TTL_MS
+      (allowStale || now - parsed.timestamp < CACHE_TTL_MS)
     ) {
       inMemoryPayload = parsed;
       return parsed;
@@ -124,36 +125,58 @@ export async function fetchMandiRates(forceRefresh = false): Promise<{
   updatedAt: string;
 }> {
   if (!forceRefresh) {
-    const cached = readCachedPayload();
+    const cached = readCachedPayload(false);
     if (cached) {
       return { records: cached.records, updatedAt: cached.updatedAt };
     }
   }
 
-  const response = await fetch('/api/mandi', {
-    headers: { Accept: 'application/json' },
-  });
-
-  if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+  if (inFlightRequest) {
+    return inFlightRequest;
   }
 
-  const data = (await response.json()) as MandiApiResponse;
-  if (data.status !== 'ok' || !Array.isArray(data.records) || data.records.length === 0) {
-    throw new Error(data.message || 'No records available');
-  }
+  inFlightRequest = (async () => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch('/api/mandi', {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
 
-  const records: LiveMandiRecord[] = data.records.map((r, index) => ({
-    ...r,
-    id: `${r.commodity}-${r.market}-${r.district}-${r.variety}-${r.arrival_date}-${index}`,
-  }));
+      if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+      }
 
-  const updatedAt = data.updatedAt || new Date().toISOString();
-  writeCachedPayload({
-    timestamp: Date.now(),
-    updatedAt,
-    records,
-  });
+      const data = (await response.json()) as MandiApiResponse;
+      if (data.status !== 'ok' || !Array.isArray(data.records) || data.records.length === 0) {
+        throw new Error(data.message || 'No records available');
+      }
 
-  return { records, updatedAt };
+      const records: LiveMandiRecord[] = data.records.map((r, index) => ({
+        ...r,
+        id: `${r.commodity}-${r.market}-${r.district}-${r.variety}-${r.arrival_date}-${index}`,
+      }));
+
+      const updatedAt = data.updatedAt || new Date().toISOString();
+      writeCachedPayload({
+        timestamp: Date.now(),
+        updatedAt,
+        records,
+      });
+
+      return { records, updatedAt };
+    } catch (err) {
+      const stale = readCachedPayload(true);
+      if (stale) {
+        return { records: stale.records, updatedAt: stale.updatedAt };
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timeoutId);
+      inFlightRequest = null;
+    }
+  })();
+
+  return inFlightRequest;
 }

@@ -12,9 +12,15 @@ import {
   Building,
   Leaf,
   Share2,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { Language, NavTab } from './Navbar';
-import { CROPS_DATA, CURRENT_PRICE_RECORDS, MARKETS_DATA } from '../data/mockAgmarknetData';
+import {
+  fetchMandiRates,
+  getCommodityMarathiLabel,
+  LiveMandiRecord,
+} from '../services/mandiService';
 import { PLANTS_24_DATA } from '../data/plants24Data';
 
 interface HomeDashboardProps {
@@ -28,16 +34,37 @@ type PriceUnit = 'quintal' | 'kg' | 'mann';
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setActiveTab,
   language,
-  onSelectMarketForSearch,
 }) => {
   const tr = (mr: string, en: string, hi: string) =>
     language === 'mr' ? mr : language === 'hi' ? hi : en;
 
-  const topRecords = CURRENT_PRICE_RECORDS.slice(0, 6);
+  const [liveRecords, setLiveRecords] = useState<LiveMandiRecord[]>([]);
+  const [mandiLoading, setMandiLoading] = useState(true);
+  const [mandiError, setMandiError] = useState(false);
   const [unit, setUnit] = useState<PriceUnit>('quintal');
   const [counts, setCounts] = useState({ mandis: 0, crops: 0, rates: 0 });
   const rafRef = useRef<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchMandiRates()
+      .then(({ records }) => {
+        if (!active) return;
+        setLiveRecords(records);
+        setMandiLoading(false);
+        setMandiError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLiveRecords([]);
+        setMandiLoading(false);
+        setMandiError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -69,6 +96,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   }, []);
 
   useEffect(() => {
+    const uniqueMarkets = new Set(liveRecords.map((r) => r.market)).size;
+    const uniqueCrops = new Set(liveRecords.map((r) => r.commodity)).size;
+    const totalRates = liveRecords.length;
+
+    if (totalRates === 0) {
+      setCounts({ mandis: 0, crops: 0, rates: 0 });
+      return;
+    }
+
     const start = performance.now();
     const duration = 420;
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -77,9 +113,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       const p = Math.min(1, (now - start) / duration);
       const e = easeOut(p);
       setCounts({
-        mandis: Math.round(MARKETS_DATA.length * e),
-        crops: Math.round(CROPS_DATA.length * e),
-        rates: Math.round(CURRENT_PRICE_RECORDS.length * e),
+        mandis: Math.round(uniqueMarkets * e),
+        crops: Math.round(uniqueCrops * e),
+        rates: Math.round(totalRates * e),
       });
       if (p < 1) rafRef.current = requestAnimationFrame(tick);
     };
@@ -88,7 +124,56 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [liveRecords]);
+
+  const topRecords = React.useMemo(() => {
+    const vegetableKeywords = [
+      'onion',
+      'tomato',
+      'potato',
+      'brinjal',
+      'cabbage',
+      'cauliflower',
+      'bhindi',
+      'ladies finger',
+      'green chilli',
+      'chilly',
+      'garlic',
+      'ginger',
+      'coriander',
+      'carrot',
+      'bottle gourd',
+      'bitter gourd',
+      'cucumber',
+      'cucumbar',
+      'drumstick',
+      'methi',
+      'spinach',
+      'peas',
+      'raddish',
+      'beans',
+      'guar',
+    ];
+
+    const seenCommodities = new Set<string>();
+    const distinctVegetableRecords: LiveMandiRecord[] = [];
+    const distinctOtherRecords: LiveMandiRecord[] = [];
+
+    for (const rec of liveRecords) {
+      const key = rec.commodity.trim().toLowerCase();
+      if (seenCommodities.has(key)) continue;
+      seenCommodities.add(key);
+
+      const isVegetable = vegetableKeywords.some((kw) => key.includes(kw));
+      if (isVegetable) {
+        distinctVegetableRecords.push(rec);
+      } else {
+        distinctOtherRecords.push(rec);
+      }
+    }
+
+    return [...distinctVegetableRecords, ...distinctOtherRecords].slice(0, 15);
+  }, [liveRecords]);
 
   const formatRate = (modalQuintal: number) => {
     if (unit === 'kg') return `₹${(modalQuintal / 100).toFixed(1)}`;
@@ -243,13 +328,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {topRecords.map((rec) => {
-            const crop = CROPS_DATA.find((c) => c.id === rec.cropId);
-            const market = MARKETS_DATA.find((m) => m.id === rec.marketId);
-            if (!crop || !market) return null;
-
-            return (
+        {mandiLoading ? (
+          <div className="py-10 text-center flex flex-col items-center justify-center space-y-2.5">
+            <Loader2 className="w-7 h-7 text-[#1B4332] dark:text-emerald-400 animate-spin" />
+            <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
+              Bajar bhav load hot ahe...
+            </p>
+          </div>
+        ) : mandiError || topRecords.length === 0 ? (
+          <div className="py-10 text-center flex flex-col items-center justify-center space-y-2">
+            <AlertCircle className="w-8 h-8 text-amber-500" />
+            <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
+              Aajcha bajar bhav ajun update zala nahi, thodya velane try kara
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {topRecords.map((rec) => (
               <div
                 key={rec.id}
                 className="p-4 rounded-xl border border-[#E7E5E0] dark:border-[#26322D] bg-[#F8F7F4]/70 dark:bg-[#0F1412]/70 hover:border-[#2D6A4F] dark:hover:border-emerald-500/50 transition-colors flex flex-col justify-between gap-3"
@@ -257,28 +352,32 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-stone-900 dark:text-white">
-                      {isMarathi(language) ? crop.marathiName : crop.name}
+                      {isMarathi(language) ? getCommodityMarathiLabel(rec.commodity) : rec.commodity}
                     </span>
                     <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#1B4332] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
-                      {rec.variety}
+                      {rec.arrival_date}
                     </span>
                   </div>
                   <button
-                    onClick={() => onSelectMarketForSearch(market.id)}
+                    onClick={() => setActiveTab('search')}
                     className="mt-1.5 text-xs text-stone-600 dark:text-stone-400 hover:text-[#1B4332] dark:hover:text-emerald-400 flex items-center space-x-1 cursor-pointer text-left"
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0 text-[#2D6A4F] dark:text-emerald-400" />
-                    <span className="line-clamp-1">{isMarathi(language) ? market.marathiName : market.name}</span>
+                    <span className="line-clamp-1">{rec.market}, {rec.district}</span>
                   </button>
+                  <div className="mt-1 text-[11px] text-stone-500 dark:text-stone-400 flex items-center space-x-3">
+                    <span>Kami: {formatRate(rec.min_price)}</span>
+                    <span>Jast: {formatRate(rec.max_price)}</span>
+                  </div>
                 </div>
 
                 <div className="flex items-end justify-between pt-2.5 border-t border-[#E7E5E0] dark:border-[#26322D]">
                   <div>
                     <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                      {tr('सरासरी दर', 'Modal Price', 'मॉडल भाव')}
+                      {tr('सरासरी भाव (Sarasari Bhav)', 'Modal Price', 'मॉडल भाव')}
                     </div>
                     <div className="text-lg font-bold text-[#1B4332] dark:text-emerald-400 tabular-nums">
-                      {formatRate(rec.modalPrice)}
+                      {formatRate(rec.modal_price)}
                       <span className="text-[11px] font-normal text-stone-500 dark:text-stone-400 ml-1">{unitLabel}</span>
                     </div>
                   </div>
@@ -286,9 +385,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   <div className="flex items-center space-x-1.5">
                     <a
                       href={`https://wa.me/?text=${encodeURIComponent(
-                        isMarathi(language)
-                          ? `🌾 *शेतकरी मित्र बाजारभाव*\nपीक: ${crop.marathiName} (${rec.variety})\nबाजार: ${market.marathiName}\nदर: ${formatRate(rec.modalPrice)} ${unitLabel}`
-                          : `🌾 *Shetkari Mitr Mandi Rate*\nCrop: ${crop.name} (${rec.variety})\nMarket: ${market.name}\nRate: ${formatRate(rec.modalPrice)} ${unitLabel}`
+                        `🌾 *शेतकरी मित्र बाजारभाव*\nPik: ${getCommodityMarathiLabel(rec.commodity)}\nMandi: ${rec.market}\nJilha: ${rec.district}\nSarasari Bhav: ${formatRate(rec.modal_price)} ${unitLabel}\nTarikh: ${rec.arrival_date}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -299,7 +396,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </a>
 
                     <button
-                      onClick={() => onSelectMarketForSearch(market.id)}
+                      onClick={() => setActiveTab('search')}
                       className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-800 hover:bg-[#1B4332] text-white text-xs font-medium transition-colors cursor-pointer"
                     >
                       {tr('बाजार तपासा', 'View Mandi', 'मंडी देखें')}
@@ -307,9 +404,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Plant Info Section Preview */}

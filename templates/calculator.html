@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}खरा नफा व गाडी भाडे कॅल्क्युलेटर | बाजार भाव - शेतकरी मित्र{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-amber-600 via-stone-900 to-emerald-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+    <div class="max-w-3xl">
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold mb-3 border border-amber-400/30">
+        ⚖️ शेतकरी निर्णय कॅल्क्युलेटर
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black mb-3">
+        खरा नफा व गाडी भाडे कॅल्क्युलेटर
+      </h1>
+      <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+        दूरच्या बाजारात ५० रुपये जास्त भाव दिसत असला, तरी जास्तीचे गाडी भाडे आणि हमाली देऊन तुमच्या हातात नेमके काय उरणार? 
+        खालील फॉर्म भरा आणि <strong>सर्वात फायदेशीर बाजार समिती</strong> निवडा!
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left: Inputs Form -->
+    <div class="lg:col-span-1 bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-5">
+      <h2 class="text-base font-black text-stone-900 border-b border-stone-100 pb-3 flex items-center space-x-2">
+        <span>🚜 तुमची शेती व शेतमाल तपशील</span>
+      </h2>
+
+      <form id="calcForm" method="GET" action="{% url 'calculator' %}" class="space-y-4">
+        <div>
+          <label for="cropSelect" class="block text-xs font-bold text-stone-700 mb-1">१. शेतमाल निवडा (Select Crop)</label>
+          <select id="cropSelect" name="crop_id" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            {% for c in crops %}
+            <option value="{{ c.id }}" {% if selected_crop.id == c.id %}selected{% endif %}>
+              {{ c.marathi_name|default:c.name }} ({{ c.name }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="quantityInput" class="block text-xs font-bold text-stone-700 mb-1">२. विक्रीसाठी असलेला माल (क्विंटल मध्ये)</label>
+          <div class="relative">
+            <input type="number" id="quantityInput" name="quantity" min="1" max="1000" step="1" value="{{ quantity }}" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="absolute right-3 top-2.5 text-[11px] text-stone-400 font-semibold">क्विंटल (१०० किग्रॅ)</span>
+          </div>
+          <p class="text-[10px] text-stone-500 mt-1">उदा. ३० क्विंटल = ३ टन (पिकअप गाडीचे माप)</p>
+        </div>
+
+        <div>
+          <label for="kmRateInput" class="block text-xs font-bold text-stone-700 mb-1">३. वाहनाचा दर (₹ प्रति किलोमीटर)</label>
+          <div class="relative">
+            <input type="number" id="kmRateInput" name="km_rate" min="5" max="150" step="1" value="{{ km_rate }}" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="absolute right-3 top-2.5 text-[11px] text-stone-400 font-semibold">₹ / किमी</span>
+          </div>
+          <p class="text-[10px] text-stone-500 mt-1">पिकअप साधारण ₹२५-३२/किमी, छोटा हत्ती ₹२०-२५/किमी</p>
+        </div>
+
+        <div>
+          <label for="distanceInput" class="block text-xs font-bold text-stone-700 mb-1">४. सरासरी शेतापासून अंतर (किमी)</label>
+          <div class="relative">
+            <input type="number" id="distanceInput" name="distance" min="5" max="500" step="1" value="{{ base_distance }}" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="absolute right-3 top-2.5 text-[11px] text-stone-400 font-semibold">किलोमीटर</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+          <span>पुन्हा मोजा (Calculate) 🔄</span>
+        </button>
+      </form>
+
+      <!-- Transparency Note -->
+      <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-200/80 text-[11px] space-y-1.5 text-stone-700">
+        <p class="font-bold text-amber-900 flex items-center space-x-1">
+          <span>📌 हिशोबाची पद्धत (Formula):</span>
+        </p>
+        <p>• एकूण लिलाव रक्कम = क्विंटल × सरासरी भाव</p>
+        <p>• वजा गाडी भाडे = अंतर × ₹ प्रति किमी + ₹२५० तोलाई</p>
+        <p>• वजा APMC सेस = १.०५% अधिकृत शुल्क</p>
+        <p>• वजा हमाली = ₹१५ प्रति क्विंटल</p>
+        <p class="font-bold text-emerald-800 pt-1">• बरोबर = निव्वळ नफा (खिशात पडणारे पैसे)</p>
+      </div>
+    </div>
+
+    <!-- Right: Comparison Results -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-stone-900">
+            {{ selected_crop.marathi_name|default:selected_crop.name }} - बाजार समितीनिहाय निव्वळ नफा तुलना
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            {{ quantity }} क्विंटल मालासाठी विविध बाजारांमधील निव्वळ नफ्याची क्रमवारी
+          </p>
+        </div>
+      </div>
+
+      <!-- Results Cards Loop -->
+      <div class="space-y-4">
+        {% for item in comparisons %}
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border {% if forloop.first %}border-emerald-500 ring-2 ring-emerald-500/20 shadow-md bg-emerald-50/10{% else %}border-stone-200 shadow-sm{% endif %} transition">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100">
+            <div>
+              <div class="flex items-center space-x-2">
+                {% if forloop.first %}
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider">
+                  ★ सर्वाधिक फायदेशीर बाजार (Top Pick)
+                </span>
+                {% endif %}
+                <span class="text-xs font-semibold text-stone-500">{{ item.market.district.name }} जिल्हा</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-stone-900 mt-1">
+                {{ item.market.marathi_name|default:item.market.name }}
+              </h3>
+              <p class="text-xs text-stone-500">
+                लिलाव भाव: <strong class="text-stone-800">₹{{ item.modal_price|floatformat:0 }}/क्विंटल</strong> 
+                (अंदाजे अंतर: {{ item.distance }} किमी)
+              </p>
+            </div>
+
+            <!-- Net Cash in Hand Badge -->
+            <div class="sm:text-right bg-stone-50 sm:bg-transparent p-3 sm:p-0 rounded-2xl border sm:border-0 border-stone-100">
+              <span class="text-[11px] text-stone-500 font-bold block">खिशात उरणारा निव्वळ नफा</span>
+              <span class="text-2xl sm:text-3xl font-black {% if forloop.first %}text-emerald-700{% else %}text-stone-800{% endif %}">
+                ₹{{ item.net_cash_in_hand|floatformat:0 }}
+              </span>
+              <span class="block text-[11px] text-emerald-600 font-bold">
+                (₹{{ item.net_rate_per_kg }}/किलो प्रत्यक्ष दर)
+              </span>
+            </div>
+          </div>
+
+          <!-- Expense Breakdown Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs">
+            <div class="bg-stone-50 p-2.5 rounded-xl">
+              <span class="text-[10px] text-stone-500 block">एकूण लिलाव रक्कम</span>
+              <span class="font-bold text-stone-800">₹{{ item.gross_revenue|floatformat:0 }}</span>
+            </div>
+            <div class="bg-red-50/60 p-2.5 rounded-xl">
+              <span class="text-[10px] text-red-600 block">गाडी भाडे व डिझेल</span>
+              <span class="font-bold text-red-700">-₹{{ item.freight_cost|floatformat:0 }}</span>
+            </div>
+            <div class="bg-stone-50 p-2.5 rounded-xl">
+              <span class="text-[10px] text-stone-500 block">सेस व हमाली कपात</span>
+              <span class="font-bold text-stone-700">-₹{{ item.cess_and_hamali|floatformat:0 }}</span>
+            </div>
+            <div class="bg-emerald-50 p-2.5 rounded-xl">
+              <span class="text-[10px] text-emerald-700 block">एकूण वजावट (खर्च)</span>
+              <span class="font-bold text-emerald-900">-₹{{ item.total_deductions|floatformat:0 }}</span>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="bg-white p-12 text-center rounded-3xl border border-stone-200">
+          <p class="text-stone-500 text-sm">निवडलेल्या शेतमालासाठी बाजार नोंदी सापडल्या नाहीत.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

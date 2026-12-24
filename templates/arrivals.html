@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}मंडी आवक ट्रेंड्स (Arrival Trends) | बाजार भाव{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-stone-900 via-emerald-950 to-stone-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+    <div class="max-w-3xl">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-3 border border-emerald-400/30">
+        🚛 पुरवठा व आवक विश्लेषण
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black mb-3">
+        महाराष्ट्रातील प्रमुख मंड्यांमधील आवक स्थिती
+      </h1>
+      <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+        आवक आणि बाजारभावाचे थेट नाते असते. बाजारात अचानक वाहनांची गर्दी वाढल्यास लिलावात व्यापारी भाव पाडतात. 
+        कोणत्या बाजारात आवक जास्त आहे हे तपासून आपल्या वाहनाची दिशा ठरवा.
+      </p>
+    </div>
+  </div>
+
+  <!-- Key Arrival Highlights -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2">
+      <span class="text-xs text-stone-500 font-bold block">सर्वाधिक आवक असलेली मंडी</span>
+      <p class="text-xl font-black text-stone-900">लासलगाव कृ.उ.बा.स.</p>
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl font-black text-emerald-700">28,500</span>
+        <span class="text-xs text-stone-500">क्विंटल (कांदा)</span>
+      </div>
+      <p class="text-[11px] text-amber-700 font-medium">⚠️ आवक सामान्यपेक्षा १५% जास्त</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2">
+      <span class="text-xs text-stone-500 font-bold block">गुलटेकडी मार्केट यार्ड, पुणे</span>
+      <p class="text-xl font-black text-stone-900">पुणे APMC आवक</p>
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl font-black text-emerald-700">18,200</span>
+        <span class="text-xs text-stone-500">क्विंटल (कांदा + भाजीपाला)</span>
+      </div>
+      <p class="text-[11px] text-emerald-700 font-medium">✅ उठाव चांगला, भाव संतुलित</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2">
+      <span class="text-xs text-stone-500 font-bold block">पिंपळगाव बसवंत मंडी</span>
+      <p class="text-xl font-black text-stone-900">टोमॅटो आवक वाढ</p>
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl font-black text-red-600">14,500</span>
+        <span class="text-xs text-stone-500">क्विंटल</span>
+      </div>
+      <p class="text-[11px] text-red-700 font-medium">🔻 आवक ३२% वाढल्याने दरावर ताण</p>
+    </div>
+  </div>
+
+  <!-- Arrivals Table -->
+  <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
+      <div>
+        <h2 class="text-lg font-black text-stone-900">आजची मंडीनिहाय शेतमाल आवक नोंद (Daily Arrival Log)</h2>
+        <p class="text-xs text-stone-500">१०० किलो = १ क्विंटल (नोंद: २३ ऑक्टोबर २०२६)</p>
+      </div>
+      <span class="text-xs bg-emerald-50 text-emerald-800 font-bold px-3 py-1.5 rounded-xl border border-emerald-200">
+        थेट APMC गेट वजन नोंदी
+      </span>
+    </div>
+
+    <div class="overflow-x-auto mt-4">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-stone-50 text-[11px] text-stone-600 uppercase font-bold">
+          <tr>
+            <th class="py-3.5 px-4">बाजार समिती (APMC)</th>
+            <th class="py-3.5 px-4">जिल्हा</th>
+            <th class="py-3.5 px-4">शेतमाल</th>
+            <th class="py-3.5 px-4 text-right">आवक प्रमाण (क्विंटल)</th>
+            <th class="py-3.5 px-4 text-center">पुरवठा स्थिती (Supply Status)</th>
+            <th class="py-3.5 px-4 text-center">शेतकऱ्यांसाठी शिफारस</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for arr in arrivals %}
+          <tr class="hover:bg-stone-50 transition font-medium">
+            <td class="py-3.5 px-4 font-bold text-stone-900">
+              {{ arr.market.marathi_name|default:arr.market.name }}
+            </td>
+            <td class="py-3.5 px-4 text-stone-600">
+              {{ arr.market.district.name }}
+            </td>
+            <td class="py-3.5 px-4 font-bold text-emerald-800">
+              {{ arr.crop.marathi_name|default:arr.crop.name }}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono font-black text-stone-900 text-sm">
+              {{ arr.arrival_quantity|floatformat:0 }} <span class="text-stone-400 text-xs font-normal">Q</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              {% if arr.arrival_quantity > 20000 %}
+              <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-bold text-[10px]">
+                मोठी आवक (Heavy Rush)
+              </span>
+              {% elif arr.arrival_quantity > 10000 %}
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">
+                मध्यम आवक (Moderate)
+              </span>
+              {% else %}
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                कमी आवक (Normal)
+              </span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <a href="{% url 'calculator' %}?crop_id={{ arr.crop.id }}&mandi_id={{ arr.market.id }}" class="text-xs font-bold text-emerald-700 hover:underline">
+                नफा तपासा →
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-stone-500">
+              आवक नोंदी सिंक होत आहेत...
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

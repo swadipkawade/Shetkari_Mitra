@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Bajar Bhav (बाजार भाव) - शेतकरी मित्र{% endblock %}</title>
+  <meta name="description" content="आजचे अधिकृत APMC बाजारभाव, आवक आणि गाडी भाडे वजा जाता खरा निव्वळ नफा कॅल्क्युलेटर.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
+    .nav-link-active {
+      background-color: #047857;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen flex flex-col antialiased selection:bg-emerald-200">
+  <!-- Top Announcement Bar -->
+  <div class="bg-emerald-900 text-emerald-100 text-xs px-4 py-1.5 font-medium border-b border-emerald-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>थेट APMC लिलाव डेटा • प्रमाणित दर (Agmarknet DMI)</span>
+      </div>
+      <div class="flex items-center space-x-4 text-[11px] text-emerald-200">
+        <span>📅 शुक्रवार, २३ ऑक्टोबर २०२६</span>
+        <span>📞 किसान कॉल सेंटर: <strong>1800-180-1551</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-stone-900 text-white border-b border-stone-800 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-700 flex items-center justify-center text-white font-black text-xl shadow group-hover:scale-105 transition-transform">
+            🌾
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-black text-xl text-white tracking-tight">बाजार<span class="text-amber-400">भाव</span></span>
+              <span class="text-[10px] bg-amber-400/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-400/30">शेतकरी मित्र</span>
+            </div>
+            <p class="text-[11px] text-stone-300">आजचे बाजारभाव व खरा नफा कॅल्क्युलेटर</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Menu -->
+        <nav class="hidden lg:flex items-center space-x-1 text-xs font-semibold">
+          <a href="{% url 'home' %}" class="px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition {% if current_page == 'home' %}nav-link-active{% endif %}">
+            🏠 मुख्य पान
+          </a>
+          <a href="{% url 'search' %}" class="px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition {% if current_page == 'search' %}nav-link-active{% endif %}">
+            🔍 बाजार शोध
+          </a>
+          <a href="{% url 'calculator' %}" class="px-3 py-2 rounded-lg text-amber-300 hover:text-amber-200 hover:bg-stone-800 transition {% if current_page == 'calculator' %}nav-link-active{% endif %}">
+            ⚖️ नफा कॅल्क्युलेटर
+          </a>
+          <a href="{% url 'forecast' %}" class="px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition {% if current_page == 'forecast' %}nav-link-active{% endif %}">
+            📈 भाव अंदाज
+          </a>
+          <a href="{% url 'arrivals' %}" class="px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition {% if current_page == 'arrivals' %}nav-link-active{% endif %}">
+            🚛 आवक ट्रेंड्स
+          </a>
+          <a href="{% url 'bulletin' %}" class="px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition {% if current_page == 'bulletin' %}nav-link-active{% endif %}">
+            📋 दैनिक बुलेटिन
+          </a>
+          <a href="{% url 'admin_dashboard' %}" class="px-3 py-2 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition {% if current_page == 'admin_dashboard' %}nav-link-active{% endif %}">
+            ⚙️ प्रशासन
+          </a>
+        </nav>
+
+        <!-- Right Quick Actions -->
+        <div class="hidden sm:flex items-center space-x-2">
+          <a href="{% url 'calculator' %}" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center space-x-1.5">
+            <span>खरा नफा काढा</span>
+            <span>→</span>
+          </a>
+          <a href="{% url 'spa' %}" class="bg-stone-800 hover:bg-stone-700 text-stone-300 font-semibold text-xs px-3 py-2 rounded-xl border border-stone-700 transition" title="React Interactive SPA mode">
+            ⚡ संपूर्ण ॲप
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button id="mobileMenuBtn" type="button" class="lg:hidden text-stone-300 hover:text-white p-2 rounded-lg hover:bg-stone-800 focus:outline-none" aria-label="Toggle menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div id="mobileMenu" class="hidden lg:hidden py-3 border-t border-stone-800 space-y-1 text-sm font-semibold">
+        <a href="{% url 'home' %}" class="block px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 {% if current_page == 'home' %}nav-link-active{% endif %}">
+          🏠 मुख्य पान (Home)
+        </a>
+        <a href="{% url 'search' %}" class="block px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 {% if current_page == 'search' %}nav-link-active{% endif %}">
+          🔍 बाजार शोध (Market Search)
+        </a>
+        <a href="{% url 'calculator' %}" class="block px-3 py-2 rounded-lg text-amber-300 hover:text-white hover:bg-stone-800 {% if current_page == 'calculator' %}nav-link-active{% endif %}">
+          ⚖️ नफा कॅल्क्युलेटर (Profit Calculator)
+        </a>
+        <a href="{% url 'forecast' %}" class="block px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 {% if current_page == 'forecast' %}nav-link-active{% endif %}">
+          📈 भाव अंदाज (Price Forecast)
+        </a>
+        <a href="{% url 'arrivals' %}" class="block px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 {% if current_page == 'arrivals' %}nav-link-active{% endif %}">
+          🚛 आवक ट्रेंड्स (Arrival Trends)
+        </a>
+        <a href="{% url 'bulletin' %}" class="block px-3 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 {% if current_page == 'bulletin' %}nav-link-active{% endif %}">
+          📋 दैनिक बुलेटिन (Daily Bulletin)
+        </a>
+        <a href="{% url 'admin_dashboard' %}" class="block px-3 py-2 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 {% if current_page == 'admin_dashboard' %}nav-link-active{% endif %}">
+          ⚙️ प्रशासन कक्ष (Admin Portal)
+        </a>
+        <a href="{% url 'spa' %}" class="block px-3 py-2 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-stone-800">
+          ⚡ संपूर्ण ॲप (Full React App)
+        </a>
+        <a href="/admin/" class="block px-3 py-2 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800">
+          🔒 Django Admin Login
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Content Block -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Farmer Friendly Footer -->
+  <footer class="bg-stone-900 text-stone-300 border-t border-stone-800 text-xs py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center space-x-2 mb-3">
+            <span class="text-xl">🌾</span>
+            <span class="font-black text-lg text-white">बाजार<span class="text-amber-400">भाव</span></span>
+          </div>
+          <p class="text-stone-400 text-xs leading-relaxed mb-3">
+            महाराष्ट्रातील शेतकरी बांधवांना थेट APMC बाजारभाव, आवक आणि गाडी भाडे वजा जाता खरा निव्वळ नफा जाणून घेण्याचे विश्वासू व्यासपीठ.
+          </p>
+          <span class="inline-block px-2.5 py-1 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 text-[11px] font-semibold">
+            शेतकरी मित्र • Bajar Bhav
+          </span>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white mb-3">सर्व पेजेस व विभाग (All Pages)</h3>
+          <ul class="space-y-2 text-stone-400 text-xs">
+            <li><a href="{% url 'home' %}" class="hover:text-amber-300 transition">→ मुख्य पान (Dashboard)</a></li>
+            <li><a href="{% url 'search' %}" class="hover:text-amber-300 transition">→ बाजार समिती शोध (Search Mandis)</a></li>
+            <li><a href="{% url 'calculator' %}" class="hover:text-amber-300 transition">→ नफा व गाडी भाडे कॅल्क्युलेटर</a></li>
+            <li><a href="{% url 'forecast' %}" class="hover:text-amber-300 transition">→ ७ दिवसांचा भाव अंदाज (Forecast)</a></li>
+            <li><a href="{% url 'arrivals' %}" class="hover:text-amber-300 transition">→ आवक विश्लेषण (Arrivals)</a></li>
+            <li><a href="{% url 'bulletin' %}" class="hover:text-amber-300 transition">→ आजचे दैनिक बुलेटिन (Bulletin)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white mb-3">प्रशासन व तांत्रिक दुवे</h3>
+          <ul class="space-y-2 text-stone-400 text-xs">
+            <li><a href="{% url 'admin_dashboard' %}" class="hover:text-amber-300 transition">→ APMC डेटा प्रशासन कक्ष</a></li>
+            <li><a href="/admin/" class="hover:text-amber-300 transition">→ Django Admin पॅनेल</a></li>
+            <li><a href="{% url 'spa' %}" class="hover:text-amber-300 transition">→ संपूर्ण React ॲप व्ह्यू</a></li>
+            <li><a href="{% url 'api_prices' %}" class="hover:text-amber-300 transition">→ JSON लिलाव दर API</a></li>
+            <li><a href="{% url 'api_calculate_profit' %}" class="hover:text-amber-300 transition">→ नफा कॅल्क्युलेटर API</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-white mb-3">शेतकरी साहाय्यता व संपर्क</h3>
+          <div class="bg-stone-800/80 p-4 rounded-xl border border-stone-700/80 space-y-2">
+            <p class="text-xs text-stone-300">किसान कॉल सेंटर (टोल फ्री):</p>
+            <p class="text-base font-bold text-amber-400 font-mono">1800-180-1551</p>
+            <p class="text-[11px] text-stone-400">सकाळी ६ ते रात्री १० पर्यंत सर्व भारतीय भाषांमध्ये मोफत उपलब्ध.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-2">
+        <p>© २०२६ बाजार भाव (Bajar Bhav). अधिकृत APMC लिलाव नोंदींवर आधारित.</p>
+        <p>महाराष्ट्र राज्य कृषी पणन मंडळ व Agmarknet डेटाशी सुसंगत</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile navigation toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

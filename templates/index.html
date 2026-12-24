@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}बाजार भाव - मुख्य पान | आजचे ताजे APMC बाजारभाव व नफा{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Hero Banner -->
+  <div class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-stone-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-emerald-800/40">
+    <div class="relative z-10 max-w-3xl">
+      <div class="flex items-center space-x-2 mb-3">
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
+          🌾 शेतकरी मित्र • थेट APMC मंडी अपडेट्स
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+          २३ ऑक्टोबर २०२६
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black mb-4 tracking-tight leading-tight">
+        शेतमाल कोणत्या बाजारात विकायचा? <br class="hidden sm:inline" />
+        <span class="text-amber-400">खरा नफा जाणून घ्या!</span>
+      </h1>
+      <p class="text-sm sm:text-base text-stone-200 leading-relaxed mb-6">
+        फक्त मोठा भाव पाहून लांबच्या बाजारात धावू नका. गाडी भाडे, डिझेल खर्च, हमाली आणि बाजार समिती सेस वजा जाता 
+        <strong class="text-emerald-300">तुमच्या खिशात नेमके किती पैसे राहतील</strong>, हे एका क्लिकवर तपासा.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'calculator' %}" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-black text-sm px-6 py-3 rounded-2xl shadow-lg transition flex items-center space-x-2">
+          <span>⚖️ खरा नफा कॅल्क्युलेटर चालवा</span>
+          <span>→</span>
+        </a>
+        <a href="{% url 'search' %}" class="bg-stone-800/90 hover:bg-stone-750 text-white font-bold text-sm px-5 py-3 rounded-2xl border border-stone-700 transition flex items-center space-x-2">
+          <span>🔍 सर्व बाजार समित्या शोधा</span>
+        </a>
+        <a href="{% url 'forecast' %}" class="bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 font-bold text-sm px-5 py-3 rounded-2xl border border-emerald-700/60 transition flex items-center space-x-2">
+          <span>📈 ७ दिवसांचा भाव अंदाज</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl font-bold">
+        📊
+      </div>
+      <div>
+        <p class="text-xs text-stone-500 font-medium">आजचे नोंदणीकृत लिलाव</p>
+        <p class="text-xl sm:text-2xl font-black text-stone-900">14,820</p>
+        <p class="text-[11px] text-emerald-600 font-semibold">100% प्रमाणित दर</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl font-bold">
+        🏢
+      </div>
+      <div>
+        <p class="text-xs text-stone-500 font-medium">सक्रिय APMC मंड्या</p>
+        <p class="text-xl sm:text-2xl font-black text-stone-900">305 यार्ड्स</p>
+        <p class="text-[11px] text-stone-500">महाराष्ट्रातील ३६ जिल्हे</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-2xl font-bold">
+        🧅
+      </div>
+      <div>
+        <p class="text-xs text-stone-500 font-medium">लासलगाव कांदा सरासरी</p>
+        <p class="text-xl sm:text-2xl font-black text-emerald-700">₹2,580<span class="text-xs font-normal text-stone-500">/क्विं</span></p>
+        <p class="text-[11px] text-emerald-600 font-semibold">₹25.8 प्रति किलो</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-2xl font-bold">
+        💡
+      </div>
+      <div>
+        <p class="text-xs text-stone-500 font-medium">आजचा शेतकरी सल्ला</p>
+        <p class="text-sm font-black text-stone-800">सोयाबीन साठवा</p>
+        <p class="text-[11px] text-amber-700 font-semibold">टोमॅटो त्वरित विका</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Navigation to All Pages Cards -->
+  <div>
+    <h2 class="text-lg font-black text-stone-900 mb-3 flex items-center space-x-2">
+      <span>⚡ सर्व सुविधा व विभाग (Quick Access)</span>
+    </h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Card 1 -->
+      <a href="{% url 'search' %}" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">🔍</span>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded group-hover:bg-emerald-600 group-hover:text-white transition">उघडा →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">बाजार समिती व शेतमाल शोध</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          जिल्हा, तालुका आणि शेतमालानुसार महाराष्ट्रातील सर्व मंड्यांमधील आजचे कमी, जास्त व सरासरी भाव शोधा.
+        </p>
+      </a>
+
+      <!-- Card 2 -->
+      <a href="{% url 'calculator' %}" class="bg-white p-5 rounded-2xl border border-amber-300 shadow-sm hover:border-amber-500 hover:shadow-md transition group bg-amber-50/20">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">⚖️</span>
+          <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded group-hover:bg-amber-500 group-hover:text-white transition">उघडा →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">खरा नफा व गाडी भाडे कॅल्क्युलेटर</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          गाडी भाडे, अंतर, हमाली आणि बाजार समिती सेस वजा जाता प्रत्यक्ष खिशात किती पैसे शिल्लक राहतात ते मोजा.
+        </p>
+      </a>
+
+      <!-- Card 3 -->
+      <a href="{% url 'forecast' %}" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">📈</span>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded group-hover:bg-emerald-600 group-hover:text-white transition">उघडा →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">७ दिवसांचा बाजारभाव अंदाज</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          आगामी आठवड्यात भाव वाढतील की घसरतील? माल आत्ता विकावा की काही दिवस साठवून ठेवावा, याचा तज्ज्ञ सल्ला.
+        </p>
+      </a>
+
+      <!-- Card 4 -->
+      <a href="{% url 'arrivals' %}" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">🚛</span>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded group-hover:bg-emerald-600 group-hover:text-white transition">उघडा →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">मंडी आवक ट्रेंड्स व पुरवठा</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          लासलगाव, पुणे, वाशी बाजारात आज किती क्विंटल शेतमाल दाखल झाला? आवक वाढल्यास दरावर होणारा परिणाम.
+        </p>
+      </a>
+
+      <!-- Card 5 -->
+      <a href="{% url 'bulletin' %}" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">📋</span>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded group-hover:bg-emerald-600 group-hover:text-white transition">उघडा →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">दैनिक बाजार भाव बुलेटिन</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          सकाळच्या पहिल्या लिलावानंतर प्रसिद्ध होणारे अधिकृत Agmarknet दैनिक बुलेटिन व बाजार आढावा.
+        </p>
+      </a>
+
+      <!-- Card 6 -->
+      <a href="{% url 'admin_dashboard' %}" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">⚙️</span>
+          <span class="text-xs font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded group-hover:bg-stone-700 group-hover:text-white transition">व्यवस्थापन →</span>
+        </div>
+        <h3 class="font-bold text-base text-stone-900 mb-1">APMC प्रशासन व डेटा कक्ष</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          बाजार समित्या, पिके, आणि लिलाव नोंदी व्यवस्थापित करण्यासाठी प्रशासकीय कक्ष व Django Admin दुवे.
+        </p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Live Prices Table Card -->
+  <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
+      <div>
+        <div class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h2 class="text-xl font-black text-stone-900">आजचे ताजे लिलाव बाजारभाव (Live Spot Prices)</h2>
+        </div>
+        <p class="text-xs text-stone-500 mt-1">
+          १०० किलो = १ क्विंटल (सर्व दर ₹/क्विंटल मध्ये). शेतमाल विक्रीपूर्वी खरा नफा मोजा.
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <a href="{% url 'search' %}" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200 transition">
+          🔍 सविस्तर फिल्टर व शोध
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Prices Table -->
+    <div class="overflow-x-auto mt-4">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-stone-50 text-[11px] text-stone-600 uppercase tracking-wider font-bold">
+          <tr>
+            <th class="py-3 px-4">शेतमाल</th>
+            <th class="py-3 px-4">बाजार समिती (APMC)</th>
+            <th class="py-3 px-4">जात / व्हरायटी</th>
+            <th class="py-3 px-4 text-right">कमी दर (Min)</th>
+            <th class="py-3 px-4 text-right">जास्त दर (Max)</th>
+            <th class="py-3 px-4 text-right text-emerald-800">सरासरी भाव (Modal)</th>
+            <th class="py-3 px-4 text-right">१ किलो भाव</th>
+            <th class="py-3 px-4 text-center">कृती</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for price in latest_prices %}
+          <tr class="hover:bg-stone-50/80 transition">
+            <td class="py-3.5 px-4 font-bold text-stone-900">
+              <span class="text-sm">{{ price.crop.marathi_name|default:price.crop.name }}</span>
+              <span class="block text-[10px] text-stone-400 font-normal">{{ price.crop.name }}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-bold text-stone-800">{{ price.market.marathi_name|default:price.market.name }}</span>
+              <span class="block text-[10px] text-stone-500">{{ price.market.district.name }}</span>
+            </td>
+            <td class="py-3.5 px-4 text-stone-600 font-medium">
+              {{ price.variety }}
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-stone-600">
+              ₹{{ price.min_price|floatformat:0 }}
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-stone-600">
+              ₹{{ price.max_price|floatformat:0 }}
+            </td>
+            <td class="py-3.5 px-4 text-right font-black text-emerald-700 text-sm">
+              ₹{{ price.modal_price|floatformat:0 }}<span class="text-[10px] font-normal text-stone-400">/Q</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold text-stone-800">
+              ₹{{ price.modal_price|floatformat:0|stringformat:"s"|slice:":2" }}/kg
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <a href="{% url 'calculator' %}?crop_id={{ price.crop.id }}&mandi_id={{ price.market.id }}" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-900 hover:text-white font-bold text-[11px] transition">
+                ⚖️ नफा काढा
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="py-10 text-center text-stone-500">
+              लिलाव नोंदी उपलब्ध नाहीत. कृपया <a href="{% url 'admin_dashboard' %}" class="text-emerald-600 underline">डेटा सीड करा</a>.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

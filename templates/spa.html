@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}संपूर्ण इंटरॅक्टिव्ह ॲप (Full Interactive App) | शेतकरी मित्र (Shetkari Mitr){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+        ⚡ संपूर्ण इंटरॅक्टिव्ह ॲप (Full React Interface)
+      </span>
+      <h1 class="text-xl sm:text-2xl font-black text-stone-900">
+        शेतकरी मित्र (Shetkari Mitr) - संपूर्ण कृषी पोर्टल
+      </h1>
+      <p class="text-xs text-stone-500 mt-1">
+        येथे संपूर्ण रीॲक्ट इंटरफेस थेट उपलब्ध आहे. खालील फ्रेममध्ये किंवा स्वतंत्र टॅबमध्ये वापरा.
+      </p>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-1.5">
+        <span>नवीन टॅबमध्ये उघडा (Port 3000) ↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Embedded React SPA Frame -->
+  <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-lg" style="height: 820px;">
+    <iframe src="http://127.0.0.1:3000/" class="w-full h-full border-0" title="Shetkari Mitr Full Interactive Interface"></iframe>
+  </div>
+</div>
+{% endblock %}

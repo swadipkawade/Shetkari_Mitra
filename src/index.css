@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.005em;
+  }
+
+  .font-marathi {
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+  }
+
+  button,
+  a,
+  select,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Page Load & Tab Transition Animations */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 350ms ease-out both;
+}
+
+/* Subtle Button & Card Micro-interactions */
+button,
+.agri-card {
+  transition: transform 160ms ease, box-shadow 180ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.agri-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Dark Mode Harmonization across all tabs */
+.dark body {
+  background-color: #0F1412;
+  color: #f5f5f4;
+}
+
+.dark .dark-scope .bg-white {
+  background-color: #161D1A !important;
+}
+
+.dark .dark-scope .bg-stone-50,
+.dark .dark-scope .bg-stone-50\/70,
+.dark .dark-scope .bg-stone-100,
+.dark .dark-scope .bg-stone-100\/70 {
+  background-color: #1C2521 !important;
+}
+
+.dark .dark-scope .text-stone-900,
+.dark .dark-scope .text-stone-800 {
+  color: #f5f5f4 !important;
+}
+
+.dark .dark-scope .text-stone-700,
+.dark .dark-scope .text-stone-600 {
+  color: #d6d3d1 !important;
+}
+
+.dark .dark-scope .text-stone-500 {
+  color: #a8a29e !important;
+}
+
+.dark .dark-scope .border-stone-200,
+.dark .dark-scope .border-stone-200\/70,
+.dark .dark-scope .border-stone-200\/80,
+.dark .dark-scope .border-stone-300,
+.dark .dark-scope .border-stone-100 {
+  border-color: rgba(167, 243, 208, 0.14) !important;
+}
+
+.dark .dark-scope input,
+.dark .dark-scope select,
+.dark .dark-scope textarea {
+  background-color: #1a2622 !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(167, 243, 208, 0.22) !important;
+}
+
+.dark .dark-scope .bg-amber-50,
+.dark .dark-scope .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+.dark .dark-scope .text-amber-900 {
+  color: #fcd34d !important;
+}
+
+.dark .dark-scope .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+.dark .dark-scope .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+
+/* Editorial 60fps Motion Primitives (cubic-bezier(0.22, 1, 0.36, 1), zero overshoot) */
+@keyframes headerLockIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cardElevateIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes botanicalDraw {
+  from {
+    stroke-dashoffset: 160;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+.motion-header-lock {
+  animation: headerLockIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.motion-card-elevate {
+  animation: cardElevateIn 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.motion-botanical-stroke {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: botanicalDraw 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.motion-hover-ripple {
+  animation: rippleExpand 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-fade-in,
+  .motion-header-lock,
+  .motion-card-elevate,
+  .motion-botanical-stroke,
+  .motion-hover-ripple {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  button,
+  .agri-card {
+    transition: none !important;
+  }
+  .agri-card:hover,
+  button:active:not(:disabled) {
+    transform: none !important;
+  }
+}

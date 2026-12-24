@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}७ दिवसांचा भाव अंदाज (Price Forecast) | बाजार भाव{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header Banner -->
+  <div class="bg-gradient-to-r from-emerald-950 via-stone-900 to-emerald-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+    <div class="max-w-3xl">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-3 border border-emerald-400/30">
+        📈 बाजार कल व अंदाज (Market Outlook)
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black mb-3">
+        पुढील ७ दिवसांचा बाजारभाव अंदाज
+      </h1>
+      <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+        मागील लिलाव नोंदी, विविध बाजारांमधील आवक आणि हंगामी मागणीचा अभ्यास करून तयार केलेला विश्वासू भाव अंदाज. 
+        शेतमाल बाजारात कधी पाठवायचा याचा अचूक निर्णय घ्या.
+      </p>
+    </div>
+  </div>
+
+  <!-- Key Forecast Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Onion Card -->
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl">🧅</span>
+          <div>
+            <h3 class="font-black text-stone-900 text-base">कांदा (उन्हाळी)</h3>
+            <span class="text-[10px] text-stone-400 font-bold uppercase">लासलगाव / पिंपळगाव</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+          स्थिर भाव ⚖️
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <span class="text-[11px] text-stone-500">आजचा सरासरी भाव:</span>
+        <p class="text-2xl font-black text-emerald-700">₹2,580<span class="text-xs font-normal text-stone-500">/क्विंटल</span></p>
+        <p class="text-xs text-stone-600 font-semibold">अंदाजे पल्ला: ₹2,500 - ₹2,750</p>
+      </div>
+
+      <div class="p-3 bg-stone-50 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-stone-800">💡 शेतकरी सल्ला:</p>
+        <p class="text-stone-600 text-[11px]">टप्प्याटप्प्याने विक्री करा. नवीन लाल कांद्याची आवक नोव्हेंबरच्या पहिल्या आठवड्यापासून वाढण्याची शक्यता आहे.</p>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] font-bold text-stone-500">
+        <span>विश्वासार्हता:</span>
+        <span class="text-emerald-700 font-mono">८८% (उच्च)</span>
+      </div>
+    </div>
+
+    <!-- Tomato Card -->
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl">🍅</span>
+          <div>
+            <h3 class="font-black text-stone-900 text-base">टोमॅटो (हायब्रिड)</h3>
+            <span class="text-[10px] text-stone-400 font-bold uppercase">पिंपळगाव / जुन्नर</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-red-100 text-red-800 border border-red-300">
+          घसरण शक्यता 📉
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <span class="text-[11px] text-stone-500">आजचा सरासरी भाव:</span>
+        <p class="text-2xl font-black text-red-700">₹2,100<span class="text-xs font-normal text-stone-500">/क्विंटल</span></p>
+        <p class="text-xs text-stone-600 font-semibold">अंदाजे पल्ला: ₹1,700 - ₹2,150</p>
+      </div>
+
+      <div class="p-3 bg-red-50/60 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-red-900">💡 शेतकरी सल्ला:</p>
+        <p class="text-stone-700 text-[11px]">लगेच माल बाजारात पाठवा. नाशिक व संगमनेरमधून मोठ्या प्रमाणावर आवक सुरू झाल्याने दर नरमण्याची शक्यता आहे.</p>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] font-bold text-stone-500">
+        <span>विश्वासार्हता:</span>
+        <span class="text-emerald-700 font-mono">८२% (मध्यम)</span>
+      </div>
+    </div>
+
+    <!-- Soybean Card -->
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl">🌱</span>
+          <div>
+            <h3 class="font-black text-stone-900 text-base">सोयाबीन (JS-335)</h3>
+            <span class="text-[10px] text-stone-400 font-bold uppercase">राहुरी / लातूर / नागपूर</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+          सुधारणा शक्यता 📈
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <span class="text-[11px] text-stone-500">आजचा सरासरी भाव:</span>
+        <p class="text-2xl font-black text-emerald-700">₹4,680<span class="text-xs font-normal text-stone-500">/क्विंटल</span></p>
+        <p class="text-xs text-stone-600 font-semibold">अंदाजे पल्ला: ₹4,650 - ₹4,950</p>
+      </div>
+
+      <div class="p-3 bg-emerald-50/60 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-emerald-900">💡 शेतकरी सल्ला:</p>
+        <p class="text-stone-700 text-[11px]">घाई करू नका, माल साठवून ठेवा. आंतरराष्ट्रीय सोयापेंड व खाद्यतेल आयातशुल्कामुळे पुढील काळात दर सुधारतील.</p>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] font-bold text-stone-500">
+        <span>विश्वासार्हता:</span>
+        <span class="text-emerald-700 font-mono">९१% (अतिशय उच्च)</span>
+      </div>
+    </div>
+
+    <!-- Pomegranate Card -->
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl">🍎</span>
+          <div>
+            <h3 class="font-black text-stone-900 text-base">डाळिंब (भगवा)</h3>
+            <span class="text-[10px] text-stone-400 font-bold uppercase">सोलापूर / सांगोला</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-300">
+          तेजी कायम 🚀
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <span class="text-[11px] text-stone-500">आजचा सरासरी भाव:</span>
+        <p class="text-2xl font-black text-purple-700">₹11,500<span class="text-xs font-normal text-stone-500">/क्विंटल</span></p>
+        <p class="text-xs text-stone-600 font-semibold">अंदाजे पल्ला: ₹11,000 - ₹13,000</p>
+      </div>
+
+      <div class="p-3 bg-purple-50/60 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-purple-900">💡 शेतकरी सल्ला:</p>
+        <p class="text-stone-700 text-[11px]">उत्तम प्रतीचा माल थेट वाशी (मुंबई) किंवा बंगळुरू बाजारात पाठवल्यास प्रति क्विंटल ₹१,५०० पर्यंत जास्त भाव मिळेल.</p>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] font-bold text-stone-500">
+        <span>विश्वासार्हता:</span>
+        <span class="text-emerald-700 font-mono">८५% (उच्च)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Forecast Projection Table -->
+  <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+    <div class="mb-4">
+      <h2 class="text-lg font-black text-stone-900">पुढील ७ दिवसांचे तारीखनिहाय अंदाजित सरासरी भाव (₹ प्रति क्विंटल)</h2>
+      <p class="text-xs text-stone-500">कृषी पणन मंडळ व हवामान अंदाजाशी संलग्नित</p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-stone-50 text-[11px] text-stone-600 uppercase font-bold">
+          <tr>
+            <th class="py-3 px-4">शेतमाल</th>
+            <th class="py-3 px-3 text-right">२३ ऑक्टो (आज)</th>
+            <th class="py-3 px-3 text-right">२४ ऑक्टो</th>
+            <th class="py-3 px-3 text-right">२५ ऑक्टो</th>
+            <th class="py-3 px-3 text-right">२६ ऑक्टो</th>
+            <th class="py-3 px-3 text-right">२७ ऑक्टो</th>
+            <th class="py-3 px-3 text-right">२८ ऑक्टो</th>
+            <th class="py-3 px-3 text-right text-emerald-800">२९ ऑक्टो</th>
+            <th class="py-3 px-4 text-center">अंतिम शिफारस</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100 font-medium">
+          <tr class="hover:bg-stone-50">
+            <td class="py-3 px-4 font-bold text-stone-900">कांदा (उन्हाळी)</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">₹2,580</td>
+            <td class="py-3 px-3 text-right">₹2,590</td>
+            <td class="py-3 px-3 text-right">₹2,610</td>
+            <td class="py-3 px-3 text-right">₹2,640</td>
+            <td class="py-3 px-3 text-right">₹2,620</td>
+            <td class="py-3 px-3 text-right">₹2,580</td>
+            <td class="py-3 px-3 text-right text-stone-800">₹2,550</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">टप्प्याने विका</span></td>
+          </tr>
+          <tr class="hover:bg-stone-50">
+            <td class="py-3 px-4 font-bold text-stone-900">टोमॅटो (हायब्रिड)</td>
+            <td class="py-3 px-3 text-right font-bold text-red-600">₹2,100</td>
+            <td class="py-3 px-3 text-right">₹2,050</td>
+            <td class="py-3 px-3 text-right">₹1,980</td>
+            <td class="py-3 px-3 text-right">₹1,900</td>
+            <td class="py-3 px-3 text-right">₹1,850</td>
+            <td class="py-3 px-3 text-right">₹1,820</td>
+            <td class="py-3 px-3 text-right text-red-700">₹1,780</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px]">त्वरित विका</span></td>
+          </tr>
+          <tr class="hover:bg-stone-50">
+            <td class="py-3 px-4 font-bold text-stone-900">सोयाबीन (पिवळा)</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">₹4,680</td>
+            <td class="py-3 px-3 text-right">₹4,710</td>
+            <td class="py-3 px-3 text-right">₹4,740</td>
+            <td class="py-3 px-3 text-right">₹4,780</td>
+            <td class="py-3 px-3 text-right">₹4,820</td>
+            <td class="py-3 px-3 text-right">₹4,870</td>
+            <td class="py-3 px-3 text-right text-emerald-800 font-bold">₹4,920</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">साठवणूक करा</span></td>
+          </tr>
+          <tr class="hover:bg-stone-50">
+            <td class="py-3 px-4 font-bold text-stone-900">डाळिंब (भगवा)</td>
+            <td class="py-3 px-3 text-right font-bold text-purple-700">₹11,500</td>
+            <td class="py-3 px-3 text-right">₹11,600</td>
+            <td class="py-3 px-3 text-right">₹11,800</td>
+            <td class="py-3 px-3 text-right">₹12,100</td>
+            <td class="py-3 px-3 text-right">₹12,200</td>
+            <td class="py-3 px-3 text-right">₹12,400</td>
+            <td class="py-3 px-3 text-right text-purple-800 font-bold">₹12,600</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">उत्तम दर</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

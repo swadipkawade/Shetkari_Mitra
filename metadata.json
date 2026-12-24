@@ -1,0 +1,6 @@
+{
+  "name": "KrishiMulya - Agricultural Price Intelligence & Market Prediction",
+  "description": "Smart Agricultural Price Intelligence, Agmarknet APMC market analytics, ML price forecasting, and net-return calculator for farmers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

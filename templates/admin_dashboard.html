@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}APMC प्रशासन व डेटा व्यवस्थापन कक्ष | बाजार भाव{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header -->
+  <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-bold mb-2">
+          ⚙️ व्यवस्थापन कक्ष
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-stone-900">
+          APMC बाजार व डेटा प्रशासन
+        </h1>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          बाजार समित्या, पिके, लिलाव दर आणि आवक डेटा व्यवस्थापन कक्ष.
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <a href="/admin/" class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-1.5">
+          <span>🔒 Django Admin पॅनेल</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Stats Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">राज्ये</span>
+      <span class="text-2xl font-black text-stone-900">{{ states_count }}</span>
+      <span class="text-[10px] text-emerald-600 block">महाराष्ट्र</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">जिल्हे</span>
+      <span class="text-2xl font-black text-stone-900">{{ districts_count }}</span>
+      <span class="text-[10px] text-stone-400 block">नोंदणीकृत</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">APMC मंड्या</span>
+      <span class="text-2xl font-black text-stone-900">{{ markets_count }}</span>
+      <span class="text-[10px] text-emerald-600 block">सक्रिय यार्ड्स</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">शेतमाल पिके</span>
+      <span class="text-2xl font-black text-stone-900">{{ crops_count }}</span>
+      <span class="text-[10px] text-stone-400 block">पिके</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">लिलाव दर नोंदी</span>
+      <span class="text-2xl font-black text-emerald-700">{{ prices_count }}</span>
+      <span class="text-[10px] text-emerald-600 block">आजचे सत्यापित</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm text-center">
+      <span class="text-xs text-stone-500 font-bold block">आवक नोंदी</span>
+      <span class="text-2xl font-black text-amber-700">{{ arrivals_count }}</span>
+      <span class="text-[10px] text-stone-400 block">क्विंटल ट्रॅकिंग</span>
+    </div>
+  </div>
+
+  <!-- Management Tools -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <h2 class="text-base font-black text-stone-900">📌 डेटा सिंक व कमांड्स (Terminal Commands)</h2>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        टर्मिनल किंवा सर्व्हरवरून बाजारभाव डेटा पुन्हा लोड करण्यासाठी खालील कमांड्स उपलब्ध आहेत:
+      </p>
+
+      <div class="space-y-2 text-xs font-mono">
+        <div class="bg-stone-900 text-stone-200 p-3 rounded-xl">
+          <p class="text-emerald-400"># डेटा सिंक व नवीन भाव लोड करा:</p>
+          <p>python manage.py seed_data</p>
+        </div>
+        <div class="bg-stone-900 text-stone-200 p-3 rounded-xl">
+          <p class="text-amber-400"># डेटाबेस मायग्रेशन तपासा:</p>
+          <p>python manage.py migrate</p>
+        </div>
+        <div class="bg-stone-900 text-stone-200 p-3 rounded-xl">
+          <p class="text-sky-400"># डेव्हलपमेंट सर्व्हर चालवा:</p>
+          <p>python manage.py runserver</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+      <h2 class="text-base font-black text-stone-900">📋 त्वरित ॲडमिन लिंक्स</h2>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        थेट Django ॲडमिनमध्ये विशिष्ट टेबल उघडून बदल करा किंवा नवीन नोंद जोडा:
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+        <a href="/admin/markets/marketprice/" class="p-3 bg-stone-50 hover:bg-stone-100 rounded-xl border border-stone-200 text-stone-800 transition flex items-center justify-between">
+          <span>💰 लिलाव भाव व्यवस्थापन</span>
+          <span>→</span>
+        </a>
+        <a href="/admin/markets/market/" class="p-3 bg-stone-50 hover:bg-stone-100 rounded-xl border border-stone-200 text-stone-800 transition flex items-center justify-between">
+          <span>🏢 APMC बाजार यार्ड्स</span>
+          <span>→</span>
+        </a>
+        <a href="/admin/markets/crop/" class="p-3 bg-stone-50 hover:bg-stone-100 rounded-xl border border-stone-200 text-stone-800 transition flex items-center justify-between">
+          <span>🌾 शेतमाल / पिके</span>
+          <span>→</span>
+        </a>
+        <a href="/admin/markets/marketarrival/" class="p-3 bg-stone-50 hover:bg-stone-100 rounded-xl border border-stone-200 text-stone-800 transition flex items-center justify-between">
+          <span>🚛 आवक नोंदी</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
